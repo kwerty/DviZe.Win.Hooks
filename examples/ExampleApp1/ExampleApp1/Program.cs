@@ -18,12 +18,10 @@ public class Program
 
         var builder = Host.CreateApplicationBuilder(args);
 
-        builder.Services.AddLogging(loggingBuilder =>
-        {
-            loggingBuilder
-                .AddFilter("Microsoft.Hosting.Lifetime", LogLevel.None)
-                .AddSimpleConsole(opts => opts.SingleLine = true);
-        });
+        builder.Logging
+            .AddFilter("Microsoft", LogLevel.None)
+            .ClearProviders() // Stops logging to the Windows Event Log.
+            .AddSimpleConsole(opts => opts.SingleLine = true);
 
         builder.Services.AddSingleton(messagePump.ThreadAccessor);
 
@@ -31,7 +29,7 @@ public class Program
         //builder.Services.AddSingleton(new InputHookOptions { Hooks = InputHookTypes.Keyboard | InputHookTypes.Mouse, InstallOnDemand = false });
 
         builder.Services.AddSingleton<InputHook>();
-        
+
         builder.Services.AddHostedService<KeyboardExample>();
         builder.Services.AddHostedService<MouseExample>();
         builder.Services.AddHostedService<CustomHandlerExample>();
