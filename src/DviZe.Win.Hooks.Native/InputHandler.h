@@ -4,14 +4,11 @@ namespace Kwerty::DviZe::Win::Hooks
 {
 	public ref class InputHandler abstract
 	{
-	private:
-		static unsigned int nextId;
-
 	internal:
-		initonly unsigned int id = nextId++;
 		initonly void* keyboardProc;
 		initonly void* mouseProc;
 		bool initialized;
+		unsigned int id;
 
 	protected:
 		InputHandler(void* keyboardProc, void* mouseProc)

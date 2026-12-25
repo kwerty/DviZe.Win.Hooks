@@ -20,7 +20,7 @@ namespace InputHookNative
 
     LRESULT MouseHookProc(int nCode, WPARAM wParam, LPARAM lParam);
 
-    void RegisterHandler(unsigned int id, HandlerInfo handler);
+    unsigned int RegisterHandler(HandlerInfo handler);
 
     void UnregisterHandler(unsigned int id);
 }

@@ -7,6 +7,7 @@
 
 namespace
 {
+    unsigned int nextHandlerId;
     std::unordered_map<unsigned int, HandlerInfo> handlers;
     auto keyboardFastIter = std::make_shared<const std::vector<const HandlerInfo*>>();
     auto mouseFastIter = std::make_shared<const std::vector<const HandlerInfo*>>();
@@ -82,11 +83,14 @@ static void RebuildFastIter()
     ::mouseFastIter = mouseFastIter;
 }
 
-void InputHookNative::RegisterHandler(unsigned int id, HandlerInfo handler)
+unsigned int InputHookNative::RegisterHandler(HandlerInfo handler)
 {
-    handlers[id] = handler;
+    auto handlerId = nextHandlerId++;
+    handlers[handlerId] = handler;
 
     RebuildFastIter();
+
+    return handlerId;
 }
 
 void InputHookNative::UnregisterHandler(unsigned int id)

@@ -62,7 +62,7 @@ namespace Kwerty::DviZe::Win::Hooks
             
             auto state = handler->Initialize();
 
-            InputHookNative::RegisterHandler(handler->id, HandlerInfo
+            handler->id = InputHookNative::RegisterHandler(HandlerInfo
             {
                 .keyboardProc = (KEYBOARDPROC)handler->keyboardProc,
                 .mouseProc = (MOUSEPROC)handler->mouseProc,
