@@ -93,18 +93,22 @@ internal sealed class InputHookSession(InputHookOptions options, IThreadAccessor
 
     static void UseKeyboardHook()
     {
-        if (keyboardUserCount++ == 0)
+        if (keyboardUserCount == 0)
         {
             keyboardHookHandle = InputHookInterop.InstallKeyboardHook();
         }
+
+        keyboardUserCount++;
     }
 
     static void UseMouseHook()
     {
-        if (mouseUserCount++ == 0)
+        if (mouseUserCount == 0)
         {
             mouseHookHandle = InputHookInterop.InstallMouseHook();
         }
+
+        mouseUserCount++;
     }
 
     static void ReleaseKeyboardHook()
