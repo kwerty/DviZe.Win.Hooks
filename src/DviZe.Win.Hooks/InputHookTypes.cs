@@ -5,6 +5,6 @@ namespace Kwerty.DviZe.Win.Hooks;
 [Flags]
 public enum InputHookTypes
 {
-    Keyboard,
-    Mouse,
+    Keyboard = 1 << 0,
+    Mouse = 1 << 1,
 }
