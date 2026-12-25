@@ -1,5 +1,6 @@
 #include "InputHookNative.h"
 #include <algorithm>
+#include <memory>
 #include <unordered_map>
 #include <vector>
 #include <Windows.h>
@@ -7,8 +8,8 @@
 namespace
 {
     std::unordered_map<unsigned int, HandlerInfo> handlers;
-    std::vector<const HandlerInfo*> keyboardFastIter;
-    std::vector<const HandlerInfo*> mouseFastIter;
+    auto keyboardFastIter = std::make_shared<const std::vector<const HandlerInfo*>>();
+    auto mouseFastIter = std::make_shared<const std::vector<const HandlerInfo*>>();
 }
 
 LRESULT InputHookNative::KeyboardHookProc(int nCode, WPARAM wParam, LPARAM lParam)
@@ -16,8 +17,9 @@ LRESULT InputHookNative::KeyboardHookProc(int nCode, WPARAM wParam, LPARAM lPara
     if (nCode >= 0)
     {
         auto p = reinterpret_cast<KBDLLHOOKSTRUCT*>(lParam);
+        auto keyboardFastIter = ::keyboardFastIter;
 
-        for (const auto* handler : keyboardFastIter)
+        for (const auto* handler : *keyboardFastIter)
         {
             if (handler->keyboardProc((UINT)wParam, p, handler->state))
             {
@@ -34,8 +36,9 @@ LRESULT InputHookNative::MouseHookProc(int nCode, WPARAM wParam, LPARAM lParam)
     if (nCode >= 0)
     {
         auto p = reinterpret_cast<MSLLHOOKSTRUCT*>(lParam);
+        auto mouseFastIter = ::mouseFastIter;
 
-        for (const auto* handler : mouseFastIter)
+        for (const auto* handler : *mouseFastIter)
         {
             if (handler->mouseProc((UINT)wParam, p, handler->state))
             {
@@ -49,19 +52,19 @@ LRESULT InputHookNative::MouseHookProc(int nCode, WPARAM wParam, LPARAM lParam)
 
 static void RebuildFastIter()
 {
-    keyboardFastIter = {};
-    mouseFastIter = {};
+    auto keyboardFastIter = std::make_shared<std::vector<const HandlerInfo*>>();
+    auto mouseFastIter = std::make_shared<std::vector<const HandlerInfo*>>();
 
     for (const auto& [_, handler] : handlers)
     {
         if (handler.keyboardProc != nullptr)
         {
-            keyboardFastIter.push_back(&handler);
+            keyboardFastIter->push_back(&handler);
         }
 
         if (handler.mouseProc != nullptr)
         {
-            mouseFastIter.push_back(&handler);
+            mouseFastIter->push_back(&handler);
         }
     }
 
@@ -72,8 +75,11 @@ static void RebuildFastIter()
             : a->priority < b->priority;
     };
 
-    std::sort(keyboardFastIter.begin(), keyboardFastIter.end(), handlerCmp);
-    std::sort(mouseFastIter.begin(), mouseFastIter.end(), handlerCmp);
+    std::sort(keyboardFastIter->begin(), keyboardFastIter->end(), handlerCmp);
+    std::sort(mouseFastIter->begin(), mouseFastIter->end(), handlerCmp);
+
+    ::keyboardFastIter = keyboardFastIter;
+    ::mouseFastIter = mouseFastIter;
 }
 
 void InputHookNative::RegisterHandler(unsigned int id, HandlerInfo handler)
