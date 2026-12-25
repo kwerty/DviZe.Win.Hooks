@@ -6,7 +6,6 @@
 #include "MouseEvent.h"
 #include <msclr/gcroot.h>
 #include <optional>
-#include <Windows.h>
 
 using namespace Kwerty::DviZe::Win::Hooks;
 using namespace msclr;
