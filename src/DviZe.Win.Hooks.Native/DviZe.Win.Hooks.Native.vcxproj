@@ -79,15 +79,36 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="DefaultKeyboardHandler.h" />
+    <ClInclude Include="DefaultKeyboardHandlerNative.h" />
+    <ClInclude Include="DefaultMouseHandler.h" />
+    <ClInclude Include="DefaultMouseHandlerNative.h" />
     <ClInclude Include="InputHandler.h" />
+    <ClInclude Include="InputHookNative.h" />
+    <ClInclude Include="KeyboardEvent.h" />
+    <ClInclude Include="KeyState.h" />
     <ClInclude Include="main.h" />
+    <ClInclude Include="MouseAction.h" />
+    <ClInclude Include="MouseEvent.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssemblyInfo.cpp" />
     <ClCompile Include="DefaultKeyboardHandler.cpp" />
+    <ClCompile Include="DefaultKeyboardHandlerNative.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="DefaultMouseHandler.cpp" />
-    <ClCompile Include="InputHookNativeExtensions.cpp" />
+    <ClCompile Include="DefaultMouseHandlerNative.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="InputHookInterop.cpp" />
+    <ClCompile Include="InputHookNative.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>

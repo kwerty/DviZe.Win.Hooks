@@ -68,14 +68,14 @@ internal sealed class InputHookSession(InputHookOptions options, IThreadAccessor
             }
         }
 
-        InputHookNativeExtensions.RegisterHandler(handler, id, priority);
+        InputHookInterop.RegisterHandler(handler, id, priority);
     }
 
     internal async Task UnregisterHandlerAsync(InputHandler handler)
     {
         await threadAccessor.UIThread;
 
-        InputHookNativeExtensions.UnregisterHandler(handler);
+        InputHookInterop.UnregisterHandler(handler);
 
         if (options.InstallOnDemand)
         {
@@ -95,7 +95,7 @@ internal sealed class InputHookSession(InputHookOptions options, IThreadAccessor
     {
         if (keyboardUserCount++ == 0)
         {
-            keyboardHookHandle = InputHookNativeExtensions.InstallKeyboardHook();
+            keyboardHookHandle = InputHookInterop.InstallKeyboardHook();
         }
     }
 
@@ -103,7 +103,7 @@ internal sealed class InputHookSession(InputHookOptions options, IThreadAccessor
     {
         if (mouseUserCount++ == 0)
         {
-            mouseHookHandle = InputHookNativeExtensions.InstallMouseHook();
+            mouseHookHandle = InputHookInterop.InstallMouseHook();
         }
     }
 

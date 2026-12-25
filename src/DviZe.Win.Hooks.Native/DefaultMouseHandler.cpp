@@ -1,83 +1,23 @@
 #include "pch.h"
+#include "DefaultMouseHandler.h"
+#include "DefaultMouseHandlerNative.h"
 #include "InputHandler.h"
-#include "main.h"
+#include "MouseAction.h"
+#include "MouseEvent.h"
 #include <msclr/gcroot.h>
+#include <optional>
 #include <Windows.h>
 
 using namespace Kwerty::DviZe::Win::Hooks;
 using namespace msclr;
 using namespace System;
 
-namespace
+bool InvokeCallback(MouseActionNative action, void* managedCallback)
 {
-    const MouseAction nullAction = (MouseAction)-1;
+    auto evt = gcnew MouseEvent((MouseAction)action);
 
-    struct HandlerState
-    {
-        MouseAction action;
-        gcroot<Action<MouseEvent^>^> callback;
-    };
-}
-
-static bool MouseProc(UINT msg, MSLLHOOKSTRUCT* param, void* state)
-{
-    if (param->flags & LLMHF_INJECTED)
-    {
-        return false;
-    }
-
-    MouseAction action;
-
-    switch (msg)
-    {
-    case WM_LBUTTONDOWN:
-        action = MouseAction::LeftButtonDown;
-        break;
-    case WM_LBUTTONUP:
-        action = MouseAction::LeftButtonUp;
-        break;
-    case WM_RBUTTONDOWN:
-        action = MouseAction::RightButtonDown;
-        break;
-    case WM_RBUTTONUP:
-        action = MouseAction::RightButtonUp;
-        break;
-    case WM_MBUTTONDOWN:
-        action = MouseAction::MiddleButtonDown;
-        break;
-    case WM_MBUTTONUP:
-        action = MouseAction::MiddleButtonUp;
-        break;
-    case WM_XBUTTONDOWN:
-        action = GET_XBUTTON_WPARAM(param->mouseData) == XBUTTON1
-            ? MouseAction::XButton1Down
-            : MouseAction::XButton2Down;
-        break;
-    case WM_XBUTTONUP:
-        action = GET_XBUTTON_WPARAM(param->mouseData) == XBUTTON1
-            ? MouseAction::XButton1Up
-            : MouseAction::XButton2Up;
-        break;
-    case WM_MOUSEWHEEL:
-        action = GET_WHEEL_DELTA_WPARAM(param->mouseData) > 0
-            ? MouseAction::WheelUp
-            : MouseAction::WheelDown;
-        break;
-    default:
-        return false;
-    }
-
-    auto s = static_cast<HandlerState*>(state);
-
-    if (s->action != nullAction
-        && action != s->action)
-    {
-        return false;
-    }
-
-    auto evt = gcnew MouseEvent(action);
-
-    s->callback->Invoke(evt);
+    auto& callback = *static_cast<gcroot<Action<MouseEvent^>^>*>(managedCallback);
+    callback->Invoke(evt);
 
     return evt->Cancel;
 }
@@ -89,27 +29,28 @@ namespace Kwerty::DviZe::Win::Hooks
     private:
         initonly Nullable<MouseAction> action;
         initonly Action<MouseEvent^>^ callback;
-        HandlerState* pState;
+        MouseHandlerState* pState;
 
     public:
         DefaultMouseHandler(Nullable<MouseAction> action, Action<MouseEvent^>^ callback)
-            : InputHandler(nullptr, ::MouseProc), action(action), callback(callback)
+            : InputHandler(nullptr, DefaultMouseHandlerNative::MouseProc), action(action), callback(callback)
         {
         }
 
     protected:
         virtual void* OnInitializing() override
         {
-            pState = new HandlerState
+            pState = new MouseHandlerState
             {
-                .action = action.GetValueOrDefault(nullAction),
-                .callback = (gcroot<Action<MouseEvent^>^>)callback,
+                .action = action.HasValue ? std::optional<MouseActionNative>((MouseActionNative)action.Value) : std::nullopt,
+                .managedCallback = new gcroot<Action<MouseEvent^>^>(callback),
             };
             return pState;
         }
 
         virtual void OnDeinitializing() override
         {
+            delete static_cast<gcroot<Action<MouseEvent^>^>*>(pState->managedCallback);
             delete pState;
         }
     };
