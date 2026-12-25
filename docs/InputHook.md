@@ -57,6 +57,8 @@ public Task<IDisposable> SubscribeAsync(MouseAction mouseAction, Action<MouseEve
 
 Convenience wrappers for `DefaultKeyboardHandler` and `DefaultMouseHandler`.
 
+Callbacks are called on the UI thread, so they must complete quickly. Windows may silently remove a hook that's too slow.
+
 Dispose the returned `IDisposable` to unsubscribe.
 
 ### KeyboardEvent
